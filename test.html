@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Student OS</title>
+    <link rel="stylesheet" href="style.css">
+  
+    <link rel="icon"  type="image/png"  href="c:\Users\1821282\Downloads\logo.png">
+</head>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",sans-serif;height:100vh;overflow:hidden;background:#000}
+#boot,#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;z-index:9999}
+#boot{font-size:28px;letter-spacing:2px;animation:fade 2s forwards}
+@keyframes fade{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+#login{display:none;flex-direction:column;gap:12px;background:linear-gradient(-45deg,#1e1e2f,#3a3a5f,#000,#434343);background-size:400% 400%;animation:bg 10s ease infinite}
+@keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#login input,#login button{padding:10px 12px;border:none;border-radius:10px}
+#login button{cursor:pointer}
+.desktop{position:fixed;inset:0;background:linear-gradient(-45deg,#1e1e2f,#3a3a5f,#000,#434343);background-size:400% 400%;animation:bg 10s ease infinite;transition:.5s}
+.sidebar{position:fixed;left:0;top:0;width:80px;height:100%;background:rgba(255,255,255,.08);backdrop-filter:blur(15px);display:flex;flex-direction:column;align-items:center;padding-top:20px;z-index:5}
+.app-icon{width:60px;height:60px;margin:10px 0;border-radius:18px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:.25s}
+.app-icon:hover{transform:scale(1.15)}
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:46px;background:rgba(20,20,30,.7);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#fff;z-index:6}
+.tb-left{display:flex;gap:8px}
+.tb-btn{padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.12);cursor:pointer}
+.clock{font-size:14px;opacity:.9}
+.window{position:absolute;top:120px;left:200px;width:440px;background:rgba(30,30,40,.85);backdrop-filter:blur(20px);border-radius:14px;color:#fff;box-shadow:0 20px 40px rgba(0,0,0,.6);display:none;animation:open .22s ease;z-index:10}
+@keyframes open{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.title{padding:8px 10px;background:rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;cursor:move;border-radius:14px 14px 0 0}
+.btns span{margin-left:8px;cursor:pointer}
+.content{padding:12px;text-align:center}
+.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wall img{width:100%;border-radius:10px;cursor:pointer;transition:.25s}
+.wall img:hover{transform:scale(1.05)}
+input,button{border:none;border-radius:8px;padding:8px 10px;margin-top:8px}
+ul{list-style:none;padding:0;margin:10px 0 0 0}
+li{background:rgba(255,255,255,.1);margin:6px 0;padding:8px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.done{text-decoration:line-through;opacity:.6}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="boot">STUDENT OS</div>
+
+<div id="login">
+  <div style="font-size:22px">Welcome</div>
+  <input id="user" placeholder="Enter name">
+  <button onclick="enter()">Enter</button>
+</div>
+
+<div class="desktop" id="desk">
+  <div class="sidebar">
+    <div class="app-icon" onclick="openWin('custom')">🎨</div>
+    <div class="app-icon" onclick="openWin('task')">📝</div>
+    <div class="app-icon" onclick="openWin('cal')">📅</div>
+  </div>
+
+  <div class="window" id="custom">
+    <div class="title" id="drag1">Customization
+      <div class="btns">
+        <span onclick="minWin('custom')">—</span>
+        <span onclick="closeWin('custom')">✖</span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="wall">
+        <img src="https://picsum.photos/id/1015/300/200" onclick="wall(1015)">
+        <img src="https://picsum.photos/id/1016/300/200" onclick="wall(1016)">
+        <img src="https://picsum.photos/id/1018/300/200" onclick="wall(1018)">
+        <img src="https://picsum.photos/id/1019/300/200" onclick="wall(1019)">
+      </div>
+    </div>
+  </div>
+
+  <div class="window" id="task" style="top:170px;left:260px;">
+    <div class="title" id="drag2">Tasks
+      <div class="btns">
+        <span onclick="minWin('task')">—</span>
+        <span onclick="closeWin('task')">✖</span>
+      </div>
+    </div>
+    <div class="content">
+      <input id="taskIn" placeholder="task">
+      <button onclick="addTask()">add</button>
+      <ul id="taskList"></ul>
+    </div>
+  </div>
+
+  <div class="window" id="cal" style="top:210px;left:320px;">
+    <div class="title" id="drag3">Calendar
+      <div class="btns">
+        <span onclick="minWin('cal')">—</span>
+        <span onclick="closeWin('cal')">✖</span>
+      </div>
+    </div>
+    <div class="content">
+      <input type="date" id="date">
+      <input id="schedIn" placeholder="schedule">
+      <button onclick="addSched()">add</button>
+      <ul id="schedList"></ul>
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <div class="tb-left">
+      <div class="tb-btn" onclick="toggleAll()">Apps</div>
+      <div class="tb-btn" onclick="openWin('custom')">🎨</div>
+      <div class="tb-btn" onclick="openWin('task')">📝</div>
+      <div class="tb-btn" onclick="openWin('cal')">📅</div>
+    </div>
+    <div class="clock" id="clock"></div>
+  </div>
+</div>
+
+<script>
+let z=20
+function enter(){
+  let n=document.getElementById("user").value.trim()
+  if(!n)return
+  localStorage.setItem("u",n)
+  document.getElementById("login").style.display="none"
+}
+setTimeout(()=>{document.getElementById("login").style.display="flex"},1900)
+
+function openWin(id){
+  let w=document.getElementById(id)
+  w.style.display="block"
+  w.style.zIndex=++z
+}
+function closeWin(id){
+  document.getElementById(id).style.display="none"
+}
+function minWin(id){
+  document.getElementById(id).style.display="none"
+}
+
+function wall(id){
+  let u=`https://picsum.photos/id/${id}/1920/1080`
+  document.getElementById("desk").style.background=`url(${u}) center/cover`
+  localStorage.setItem("wall",u)
+}
+window.onload=()=>{
+  let w=localStorage.getItem("wall")
+  if(w)document.getElementById("desk").style.background=`url(${w}) center/cover`
+  renderTask()
+  renderSched()
+  tick()
+}
+
+function getTask(){return JSON.parse(localStorage.getItem("t"))||[]}
+function addTask(){
+  let v=document.getElementById("taskIn").value.trim()
+  if(!v)return
+  let t=getTask();t.push({v,done:false})
+  localStorage.setItem("t",JSON.stringify(t))
+  document.getElementById("taskIn").value=""
+  renderTask()
+}
+function toggleTask(i){
+  let t=getTask();t[i].done=!t[i].done
+  localStorage.setItem("t",JSON.stringify(t))
+  renderTask()
+}
+function delTask(i){
+  let t=getTask();t.splice(i,1)
+  localStorage.setItem("t",JSON.stringify(t))
+  renderTask()
+}
+function renderTask(){
+  let l=document.getElementById("taskList");l.innerHTML=""
+  getTask().forEach((e,i)=>{
+    let li=document.createElement("li")
+    li.innerHTML=`<span class="${e.done?'done':''}">${e.v}</span>
+    <div>
+    <input type="checkbox" ${e.done?'checked':''} onclick="toggleTask(${i})">
+    <button onclick="delTask(${i})">x</button>
+    </div>`
+    l.appendChild(li)
+  })
+}
+
+function getSched(){return JSON.parse(localStorage.getItem("s"))||[]}
+function addSched(){
+  let d=document.getElementById("date").value
+  let v=document.getElementById("schedIn").value.trim()
+  if(!d||!v)return
+  let s=getSched();s.push({d,v})
+  localStorage.setItem("s",JSON.stringify(s))
+  renderSched()
+}
+function delSched(i){
+  let s=getSched();s.splice(i,1)
+  localStorage.setItem("s",JSON.stringify(s))
+  renderSched()
+}
+function renderSched(){
+  let l=document.getElementById("schedList");l.innerHTML=""
+  getSched().forEach((e,i)=>{
+    let li=document.createElement("li")
+    li.innerHTML=`<span>${e.d} - ${e.v}</span>
+    <button onclick="delSched(${i})">x</button>`
+    l.appendChild(li)
+  })
+}
+
+function drag(win,bar){
+  let d=false,ox,oy
+  bar.onmousedown=e=>{
+    d=true
+    ox=e.clientX-win.offsetLeft
+    oy=e.clientY-win.offsetTop
+    document.onmousemove=e=>{
+      if(d){
+        win.style.left=e.clientX-ox+"px"
+        win.style.top=e.clientY-oy+"px"
+      }
+    }
+    document.onmouseup=()=>d=false
+  }
+}
+drag(custom,drag1)
+drag(task,drag2)
+drag(cal,drag3)
+
+function tick(){
+  let c=document.getElementById("clock")
+  let t=new Date()
+  let h=t.getHours().toString().padStart(2,'0')
+  let m=t.getMinutes().toString().padStart(2,'0')
+  c.textContent=h+":"+m
+  setTimeout(tick,1000)
+}
+
+function toggleAll(){
+  ['custom','task','cal'].forEach(id=>{
+    let w=document.getElementById(id)
+    w.style.display=w.style.display==="block"?"none":"block"
+  })
+}
+</script>
+</body>
+</html>
